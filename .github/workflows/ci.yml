@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build web
+      - run: docker compose up -d --wait db
+      - run: docker compose run --rm --no-deps web python manage.py check
+      - run: docker compose run --rm --no-deps web python manage.py makemigrations --check --dry-run
+      - run: docker compose run --rm --no-deps web python manage.py test -v2
+      # The tests use Django's test client; this checks gunicorn boots and WhiteNoise serves static files.
+      - run: docker compose up -d web
+      - run: curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 -o /dev/null http://127.0.0.1:8000/
+      - run: curl --fail --silent --show-error -o /dev/null http://127.0.0.1:8000/static/css/python.css
+      # As cabotage runs it: nobody, unix socket, production settings.
+      - run: docker compose --profile cabotage run --rm web-cabotage python manage.py migrate --noinput
+      - run: docker compose --profile cabotage up -d web-cabotage
+      - name: Fetch pages through the socket
+        shell: bash
+        run: |
+          set -x  # shows which check failed
+          fetch() {
+            docker compose --profile cabotage run --rm -T curl --silent --show-error \
+              --unix-socket /var/run/cabotage/cabotage.sock "$@"
+          }
+          # --fail accepts redirects
+          status() { fetch -o /dev/null -w '%{http_code}' "$@"; }
+          https=(-H 'X-Forwarded-Proto: https')
+          # Like the probe: IP as Host, no forwarded header
+          [ "$(status --retry 10 --retry-all-errors --retry-delay 1 http://10.0.0.1:8000/_health/)" = 200 ]
+          home=$(fetch --fail "${https[@]}" http://python-in-edu.example/)
+          image=$(grep -o '/static/images/snake_teach\.[0-9a-f]*\.png' <<< "$home" | head -n 1)
+          [ "$(status "${https[@]}" "http://python-in-edu.example$image")" = 200 ]
+          [ "$(status "${https[@]}" -L http://python-in-edu.example/favicon.ico)" = 200 ]
+      - if: failure()
+        run: docker compose --profile cabotage logs web web-cabotage

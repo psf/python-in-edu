@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!python-in-edu/
+python-in-edu/static_build/*
+!python-in-edu/static_build/emptyfile.txt
+**/db.sqlite3*
+**/__pycache__
+**/*.py[cod]
+**/.DS_Store

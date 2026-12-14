@@ -1,0 +1,22 @@
+{% extends "resources/base.html" %}
+
+{% block content %}
+
+{% if activation_error or form.errors or not form.activation_key.value %}
+
+<h4>We're sorry, there was a problem activating your account.  Please contact the site's developers for help.
+</h4>
+
+{% else %}
+
+<h4>Please confirm to activate your account.</h4>
+
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="activation_key" value="{{ form.activation_key.value }}">
+    <button type="submit" class="btn btn-info" id="submit_activation">Activate my account</button>
+</form>
+
+{% endif %}
+
+{% endblock content %}

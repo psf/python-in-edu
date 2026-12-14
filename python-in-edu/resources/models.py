@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models.signals import post_save
 from django.contrib.auth.models import User
@@ -6,7 +7,6 @@ from django.urls import reverse
 
 from multiselectfield import MultiSelectField
 
-from mysite.settings import DEFAULT_FROM_EMAIL, SEND_MAIL
 from . import choices
 
 
@@ -83,12 +83,12 @@ class Resource(models.Model):
 
 def resource_updated(sender, instance, created, **kwargs):
 
-    if created and SEND_MAIL:
+    if created and settings.SEND_MAIL:
         staff_emails = [user.email for user in User.objects.all() if user.is_staff and user.email]
         subj = "A new resource has been proposed on Python In Education"
-        url = "http://education.python.org" + reverse('admin:resources_resource_change', args=[instance.pk])
+        url = "https://education.python.org" + reverse('admin:resources_resource_change', args=[instance.pk])
         msg = f"A new resource with title '{instance.title}' has been proposed. Visit to approve: {url}"
-        send_mail(subj, msg, DEFAULT_FROM_EMAIL, staff_emails, fail_silently=False)
+        send_mail(subj, msg, settings.DEFAULT_FROM_EMAIL, staff_emails, fail_silently=False)
 
 
 post_save.connect(resource_updated, sender=Resource)

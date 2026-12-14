@@ -21,8 +21,8 @@
             {% endif %}
 
             {% if profile.country %} <p><b>Country</b>: {{ profile.country }}</p> {% endif %}
-            {% if profile.roles %} <p><b>Roles</b>: {{ profile.roles }}</p> {% endif %}
-            {% if profile.populations %} <p><b>Populations worked with</b>: {{ profile.populations }}</p> {% endif %}
+            {% if profile.roles %} <p><b>Roles</b>: {{ profile.get_roles_display }}</p> {% endif %}
+            {% if profile.populations %} <p><b>Populations worked with</b>: {{ profile.get_populations_display }}</p> {% endif %}
             {% if profile.underrep %}
                 <p><b>This user works primarily with learners from a group underrepresented in the tech industry.</b></p>
             {% endif %}

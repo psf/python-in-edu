@@ -63,7 +63,10 @@
         </div>
 
         {% if user.is_authenticated %}
-            <a class="btn navbar-btn" href="/accounts/logout" role="button">Sign Out</a></h5>
+            <form class="mb-0" method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn navbar-btn">Sign Out</button>
+            </form>
         {% else %}
             <a class="btn navbar-btn" href="/accounts/login" role="button">Sign In</a></h5>
         {% endif %}

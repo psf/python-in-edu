@@ -60,6 +60,8 @@ coverage.xml
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+python-in-edu/static_build/*
+!python-in-edu/static_build/emptyfile.txt
 
 # Flask stuff:
 instance/

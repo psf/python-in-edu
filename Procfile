@@ -1,2 +1,2 @@
-release: python ~/python-in-edu/manage.py migrate
-web: sh -c 'cd python-in-edu && gunicorn mysite.wsgi'
+release: python manage.py migrate --noinput
+web: gunicorn -c gunicorn-cabotage.conf.py mysite.wsgi

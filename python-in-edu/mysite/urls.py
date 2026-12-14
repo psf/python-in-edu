@@ -14,8 +14,9 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin, staticfiles
-from django.contrib.staticfiles.storage import staticfiles_storage
+from django.templatetags.static import static
 from django.urls import include, path
+from django.utils.functional import lazy
 from django.views.generic import RedirectView
 
 from .views import IndexView
@@ -27,5 +28,6 @@ urlpatterns = [
     path('resources/', include('resources.urls')),
     path('admin/', admin.site.urls),
     path('forum/', RedirectView.as_view(url="https://discuss.python.org/c/education/31")),
-    path('favicon.ico', RedirectView.as_view(url=staticfiles_storage.url('favicon.ico')))
+    # Lazy: resolving the hashed name at import would fail wherever static files aren't collected.
+    path('favicon.ico', RedirectView.as_view(url=lazy(static, str)('images/favicon.ico')))
 ]
